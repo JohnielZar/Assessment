@@ -21,6 +21,8 @@ COPY alembic.ini ./
 COPY alembic ./alembic
 COPY app ./app
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+# Strip Windows line endings (CRLF) in case the repository was checked out on Windows.
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh && chmod 755 /usr/local/bin/docker-entrypoint.sh
 RUN mkdir -p /app/uploads && chown -R assessify:assessify /app/uploads
 
 USER assessify

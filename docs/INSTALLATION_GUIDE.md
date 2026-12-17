@@ -75,6 +75,38 @@ docker compose down
 
 `docker compose down -v` also **deletes the database and uploads volumes**.
 
+### Windows PC (GitHub Desktop, VS Code, Docker Desktop)
+
+1. Install **Docker Desktop** (accept the WSL 2 option), start it, and wait until it shows *Engine running*.
+2. In **GitHub Desktop**: *File → Clone repository*, pick `JohnielZar/Assessment`, choose a folder, then *Clone*.
+3. *Repository → Open in Visual Studio Code*, then open a terminal in VS Code (*Terminal → New Terminal*).
+4. Create the configuration file and open it:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   In `.env`, replace `POSTGRES_PASSWORD` and `SECRET_KEY` with long random values (any 40+ random letters and digits), then save.
+5. Start everything with demonstration data. The first build downloads and installs everything, so it takes several minutes:
+
+   ```powershell
+   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+   ```
+
+6. Open <http://localhost:8080> and sign in, for example as `teacher.reyes` / `TeacherDemo2026`.
+
+Day to day:
+
+| Task | Command (in the project folder) |
+|---|---|
+| Stop (data is kept) | `docker compose down` |
+| Start again | `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d` |
+| After pulling new code in GitHub Desktop | the start command with `--build` added |
+| See the API log | `docker compose logs -f backend` |
+| Start over with fresh demo data | `docker compose down -v`, then the start command (this **deletes** the database) |
+
+The development setup also makes the API available at `http://localhost:8000/api/docs` and the database at `localhost:5433` (for pgAdmin or VS Code database tools: user and database `assessify`, password from `.env`). Both are reachable from your PC only. If port 8080 is taken, change `HTTP_PORT` in `.env`.
+
 ### Building behind a TLS-inspecting proxy
 
 Some school and office networks intercept HTTPS, so `pip install` and `npm ci` fail with certificate errors during the build. Pass the proxy's CA bundle as a BuildKit secret. It is used only for downloads and is not copied into the images:
@@ -256,5 +288,7 @@ Recommendations:
 | `error parsing value for field "cors_origins"` | Use a comma-separated list (`a,b`) or a JSON list (`["a","b"]`). |
 | Backend exits with "Refusing to start with insecure production configuration" | Read the logged `configuration problem` lines and fix each one. |
 | `CERTIFICATE_VERIFY_FAILED` during `docker compose build` | Use `docker-compose.ca.yml` as described above. |
+| `exec /usr/local/bin/docker-entrypoint.sh: no such file or directory` | The script was checked out with Windows line endings by an older copy of the repository. Pull the latest version (the Dockerfile now fixes this) and rebuild with `--build`. |
+| `port is already allocated` | Another program uses that port. Change `HTTP_PORT`, `DEV_DB_PORT` (default 5433) or `DEV_API_PORT` (default 8000) in `.env`. |
 | Login returns 429 | Too many sign-in attempts for one account (10 per minute) or from one address (120 per minute). Wait for the time in `Retry-After`. Accounts lock for 15 minutes after 5 failed passwords (configurable). |
 | Item analysis shows warnings instead of indices | With fewer than 10 examinees (configurable) difficulty, discrimination, distractor judgments and KR-20 are withheld. From 10 to 29 they are shown with a caution. |

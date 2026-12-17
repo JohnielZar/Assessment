@@ -1,8 +1,9 @@
-# Development overrides: demonstration data, debug-friendly logging and directly reachable services.
+# Development overrides: demonstration data, readable logs and services reachable from this computer only.
+# The database is published on port 5433 (not 5432) so it does not clash with a locally installed PostgreSQL.
 services:
   db:
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${DEV_DB_PORT:-5433}:5432"
   backend:
     environment:
       ENVIRONMENT: development
@@ -10,4 +11,4 @@ services:
       SEED_DEMO_DATA: "true"
       LOG_JSON: "false"
     ports:
-      - "8000:8000"
+      - "127.0.0.1:${DEV_API_PORT:-8000}:8000"
