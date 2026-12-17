@@ -1,0 +1,13 @@
+# Development overrides: demonstration data, debug-friendly logging and directly reachable services.
+services:
+  db:
+    ports:
+      - "5432:5432"
+  backend:
+    environment:
+      ENVIRONMENT: development
+      COOKIE_SECURE: "false"
+      SEED_DEMO_DATA: "true"
+      LOG_JSON: "false"
+    ports:
+      - "8000:8000"

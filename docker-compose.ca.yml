@@ -1,0 +1,13 @@
+# Optional: building behind a TLS-inspecting (corporate/school) proxy.
+#   CA_BUNDLE=/path/to/ca-bundle.pem docker compose -f docker-compose.yml -f docker-compose.ca.yml build
+# The certificate is mounted as a BuildKit secret for package downloads only; it is not copied into the images.
+services:
+  backend:
+    build:
+      secrets: [ca_bundle]
+  frontend:
+    build:
+      secrets: [ca_bundle]
+secrets:
+  ca_bundle:
+    file: ${CA_BUNDLE:?Set CA_BUNDLE to the proxy CA bundle path}

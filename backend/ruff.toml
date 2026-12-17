@@ -1,0 +1,11 @@
+line-length = 120
+target-version = "py312"
+exclude = ["alembic/versions"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["S101", "B008", "S311", "E501", "UP042", "S608", "UP017", "UP046", "B905"]
+
+[lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]
+"app/seed.py" = ["S105"]
